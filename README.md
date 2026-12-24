@@ -23,7 +23,7 @@ The construction reserves holes so that the main matching leaves enough choices 
 
 ## Status
 
-The manuscript, Lean proofs, axiom audit and kernel replay are complete for the statements above. Independent review and author approval remain pending. The repository is private.
+The manuscript, Lean proofs, axiom audit and kernel replay are complete for the statements above. A pre-submission check compared the claims and two proof steps with Lean, checked references and inspected the rebuilt PDF. [Review notes](REVIEW.md) list the remaining author decisions and release checks. The repository is private.
 
 ## Reproduce the checks
 
@@ -57,4 +57,4 @@ done
 
 ## License
 
-The [Apache License 2.0](LICENSE) covers the code. The authors retain the rights to the manuscript and PDF. Redistribution of the draft awaits approval.
+The [Apache License 2.0](LICENSE) covers the code. The manuscript and PDF are excluded from this license. Redistribution awaits approval from the rights holder.

@@ -137,7 +137,7 @@ For each sufficiently small fixed $\varepsilon>0$, with no conditioning and for 
 \begin{equation}\label{eq:dummy}
  \Pr\big(\abs{X-\mu}>\varepsilon\mu\big)\le 2\exp(-c\varepsilon^2\mu/z).
 \end{equation}
-Weight by $\exp(\theta X)$. Each switch changes $X$ by at most $\lceil32z\rceil$. For $|\theta|\le c'\varepsilon/z$ with $c'$ sufficiently small, the odds estimate in the switch estimate and the bound on the largest entry show that the new mean is between $(1-\varepsilon/2)\mu$ and $(1+\varepsilon/2)\mu$. Integrate this derivative of the log moment generating function from zero to either endpoint and apply Markov's inequality.
+Weight by $\exp(\theta X)$. Each switch changes $X$ by at most $\lceil32z\rceil$. For $|\theta|\le c'\varepsilon/z$ with $c'$ sufficiently small, the odds bound above and the bound on the largest entry show that the new mean is between $(1-\varepsilon/2)\mu$ and $(1+\varepsilon/2)\mu$. Integrate this derivative of the log moment generating function from zero to either endpoint and apply Markov's inequality.
 
 Third, consider any set of at most $Cb$ specified edges with total matching count $Z$, under the original law. For $1\le a\le m_0=\lceil100z\rceil$,
 \begin{equation}\label{eq:factor}
@@ -159,7 +159,7 @@ We also use Tropp's rectangular matrix inequality \cite[Corollary 1.3]{tropp}. F
 \section{Packing with planned holes}\label{sec:holes}
 The extra tokens permit uniform fractional weights at active columns. We number the packing estimates from (P3), following \eqref{eq:marg} and \eqref{eq:dummy}.
 
-Use $\eta=10^{-3}$ as a tolerance and put $t_0=\lceil20z\rceil$. Choose fresh large constants $K,A,B$ in that order. Put
+Use $\eta=10^{-3}$ as a tolerance and put $t_0=\lceil20z\rceil$. Choose large constants $K,A,B$ in that order. Put
 \[
  r=A\sqrt{nz},\qquad \rho=r/n,\qquad p=B\rho,\qquad
  m=n-\lceil4pn\rceil .
@@ -373,7 +373,7 @@ All factors are conditional on that past. Only the first factor changes. In part
 
 
 
-To prove this, when the past is valid, let $w$ be the ratio of the actual subprobability of the specified local tuple and passing the coin tests to its reference probability. It exists by (P4). An independent uniform choice in each active local list has probability $1-O(z^2/b_i)$ to be distinct by a pair union bound. Hence $|w-1|\le C z^3/b_i$ by (P4), and $\mathbb E_{\mathbb Q_T}(w\mid\mathrm{past})\le1$. Use $w=1$ on the exceptional steps and after a stop. Let $W$ be the product of these ratios. The actual law on successful histories has density $W$ with respect to the reference law, by the stepwise definition. For $\lambda=z^3$, Taylor's formula gives
+To prove this, when the past is valid, let $w$ be the ratio of the actual subprobability of the specified local tuple and passing the coin tests to its reference probability. It exists by (P4). An independent uniform choice in each active local list has probability $1-O(z^2/b_i)$ to be distinct by a pair union bound. Hence $|w-1|\le C z^3/b_i$ by (P4), and $\mathbb E_{\mathbb Q_T}(w\mid\mathrm{past})\le1$. Use $w=1$ on the exceptional steps and after a stop. Let $W$ be the product of these ratios. The actual law on successful histories has density $W$ with respect to the reference law, by the stepwise definition. At each step the past here includes only the choices revealed through the preceding step, even if the local trajectory was generated in advance. For $\lambda=z^3$, Taylor's formula gives
 \[
  \mathbb E_{\mathbb Q_T}(W^\lambda)
  \le\exp\left(C\lambda^2 z^6\sum_i b_i^{-2}\right)=1+o(1),
@@ -463,7 +463,7 @@ In particular, if a specific token $x$ of a later live basis in this column is s
 
 \section{Matching the late proposals}
 
-For a late row $l$, let $G'_l$ consist of the edges of $G_l$ whose tokens are still live after the temporary contractions of preceding late rows in the respective columns. We prove that with probability $1-o(1)$ over the joint experiment, on main success, no left vertex loses more than $\eta D_l$ edges and no right vertex loses more than $\eta E_l$ edges.
+For a late row $l$, let $G'_l$ consist of the edges of $G_l$ whose tokens are still live after the temporary contractions of preceding late rows in the respective columns. We bound the probability that the main stage succeeds and some left vertex loses more than $\eta D_l$ edges or some right vertex loses more than $\eta E_l$ edges. In each case the joint probability is $o(1)$.
 
 
 
@@ -573,7 +573,7 @@ Designate the loss positions and iterate the conditional estimates to see this. 
  \sum_{a=0}^{2k_0s}\binom{\lfloor2\mu s\rfloor}a
  \le\exp(10^{-6}\mu s)
 \]
-deletion choices per $S$ on the list-size event, by the binomial sum bound $\sum_{a=0}^m\binom Na\le(\mathrm e N/m)^m$ for $1\le m\le N$. Choose $\delta_0$ so that $2\mathrm e C_6\delta_0\le1/4$. After summing over $S$ the failure probability is below $n^{-30}$ for large enough constants. Thus every $U$ as in (P19) retains rank at least $s$. This also holds after contracting any subset of the proposals, by rank submodularity.
+deletion choices per $S$ on the list-size event, by the binomial sum bound $\sum_{a=0}^m\binom Na\le(\mathrm e N/m)^m$ for $1\le m\le N$. Choose $\delta_0$ so that $2\mathrm e C_6\delta_0\le1/4$. After summing over $S$ the failure probability is below $n^{-30}$ for large enough constants. Thus every $U$ as in (P19) retains rank at least $s$. This margin holds for every subset of the proposals. Indeed, writing $r_j$ for rank in $N_j$ and $H$ for the full proposal set, submodularity gives $r_j(U\cup Y)-r_j(Y)\ge r_j(U\cup H)-r_j(H)$ whenever $Y\subseteq H$. Thus the later choice of a matching needs no additional probability estimate for these sets.
 
 Equation (P12) and a union bound over columns prove the desired properties simultaneously with probability $1-o(1)$ in the actual experiment. In particular we may choose one matching of proposals in each late row by Section~9. Denote its resulting late set in column $j$ by $Y_j$. For the early choices the relevant matroid is $N_j/Y_j$ of rank $e$.
 
@@ -588,7 +588,7 @@ We use the following standard consequence of matroid union and the matroid inter
 \end{equation*}
 Then there is a distribution on independent representatives of the $e$ sets with every occurrence used with probability at most $1/k$.
 
-Indeed the rank of $\bigcup_{i\in S} B_i$ in the union of $k$ copies of the matroid is at least $k|S|$. This follows from the matroid union rank formula, minimizing $k r'(F)+|(\bigcup_{i\in S}B_i)\setminus F|$ over flats for the given $S$. By Rado's theorem in that union matroid, with each index repeated $k$ times, we can choose $k$ distinct tokens per row whose total set partitions into $k$ independent sets. Give these tokens weight $1/k$ and all others zero. This vector obeys every original rank constraint and all partition constraints of capacity one on the $B_i$. By Edmonds' matroid intersection polytope theorem \cite[Theorem 41.12]{schrijver} it is a convex combination of common independent sets. Its sum is $e$, so each positive term uses exactly one occurrence per index. This proves the assertion.
+Indeed the rank of $\bigcup_{i\in S} B_i$ in the union of $k$ copies of the matroid is at least $k|S|$. This follows from the matroid union rank formula, minimizing $k r'(F)+|(\bigcup_{i\in S}B_i)\setminus F|$ over flats for the given $S$. By Rado's theorem in that union matroid, with each index repeated $k$ times, we can choose $k$ distinct tokens per row whose total set partitions into $k$ independent sets. Give these tokens weight $1/k$ and all others zero. This vector obeys every original rank constraint and all partition constraints of capacity one on the $B_i$. By Edmonds' matroid intersection polytope theorem \cite[Corollary 41.12a]{schrijver} it is a convex combination of common independent sets. Its sum is $e$, so each positive term uses exactly one occurrence per index. This proves the assertion.
 
 \subsection{Why the distributions still exist after earlier choices}
 
@@ -628,7 +628,7 @@ The \href{\repo}{Lean 4 development} uses the namespace \texttt{RotaPacking}. It
 \texttt{uniform\_basis\_packing} and its single-matroid corollary as
 \texttt{rainbow\_basis\_packing}.
 The result for prescribed $k\le n-C\sqrt{n\log n}$ is also available as
-\texttt{prescribed\_basis\_packing}. The formal proof uses finite probability spaces and fixes numerical parameters for the estimates. The asymptotic arguments above describe the construction. The formal statements start with matroids and bases in Mathlib.\par\endgroup
+\texttt{prescribed\_basis\_packing}. The formal proof uses finite probability spaces and fixes numerical parameters for the estimates. The asymptotic arguments above describe the construction. The formal statements start with matroids and bases in Mathlib. In particular, \texttt{Main.Local.compare\_post} proves the comparison with postprocessing in (P12), and \texttt{Plan.finish} combines the late and early assignments.\par\endgroup
 
 \subsection*{Use of AI tools}
 This work grew out of a study of Rota's basis conjecture by cosecant.ai, an AI research agent. OpenAI Codex developed the follow-up arguments and assisted with mathematical checks, Lean formalization, literature comparisons and manuscript preparation. The authors are affiliated with Coresource AI, Inc., which develops cosecant.ai.
@@ -641,6 +641,6 @@ This work grew out of a study of Rota's basis conjecture by cosecant.ai, an AI r
 \bibitem{tropp} J. A. Tropp.
 \href{https://arxiv.org/abs/1101.3039}{Freedman's inequality for matrix martingales}. Electronic Communications in Probability, 2011.
 \bibitem{wp} P. Wu and Q. Peng.
-\href{https://aixiv.online/abs/2612.03553}{Power-saving packing and covering for Rota's basis conjecture and two-matroid intersection coloring}. Preprint, 2026. Rates quoted from the indexed abstract. \href{https://doi.org/10.5281/zenodo.25066900}{Zenodo 25066900}.
+\href{https://aixiv.online/abs/2612.03553}{Power-saving packing and covering for Rota's basis conjecture and two-matroid intersection coloring}. Preprint, 2026. The packing rate is quoted from the indexed abstract. \href{https://doi.org/10.5281/zenodo.25066900}{Zenodo 25066900}.
 \end{thebibliography}
 \end{document}
