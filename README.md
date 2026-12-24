@@ -36,9 +36,11 @@ The complete statement and proof live in the linked file. [Audit.lean](Audit.lea
 
 At width $m\ge n>0$, assume the prescribed-row conclusion for $n$ independent rows of size $m$. Add $m-n$ free directions, apply that conclusion, discard the added entries and extend every partial transversal to a basis. This preserves every original occurrence in at least one output column.
 
+[LinearPlacement.lean](RotaRectangular/Packing/LinearPlacement.lean) controls the number of columns that lose each token. [Repair.lean](RotaRectangular/Packing/Repair.lean) proves that a single full circuit can be shortened or repaired in three swaps. The final destination has full rank or a dependent proper subcolumn.
+
 ## Status
 
-Lean verifies the disjoint packing bound with prescribed column matroids. It verifies the finite reduction from prescribed rows to covering. The prescribed-row theorem, the resulting asymptotic covering bound and the algorithmic claims remain unverified. The unrestricted conjecture remains open in this work.
+Lean verifies the disjoint packing bound with prescribed column matroids, the finite padding reduction, placement of $k$ rows at width $m\ge456k$ for $m>0$, and the resulting $456n$ covering bound. It also verifies the general three-move repair theorem. The sharper prescribed-row and covering bounds, the binary two-move refinement and the running-time claims remain unverified. The unrestricted conjecture remains open in this work.
 
 The manuscript has been typeset and the included checks have run. Independent review is pending. Check that the late matching and the early assignment are simultaneously valid, then reconstruct the padding step in the covering proof.
 

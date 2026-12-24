@@ -3,7 +3,7 @@ Ancillary files for the paper
     Packing and covering by transversal bases
     Sidhartha Mani and Pranjal Mittal (Coresource AI, Inc.)
 
-Lean verifies the disjoint packing bound with prescribed column matroids. It verifies the finite reduction from prescribed rows to covering. The prescribed-row theorem, the resulting asymptotic covering bound and the algorithmic claims remain unverified.
+Lean verifies the disjoint packing bound with prescribed column matroids, the finite padding reduction, placement of $k$ rows at width $m\ge456k$ for $m>0$, and the resulting $456n$ covering bound. It also verifies the general three-move repair theorem. The sharper prescribed-row and covering bounds, the binary two-move refinement and the running-time claims remain unverified.
 
 FILES
 
@@ -15,6 +15,8 @@ FILES
         Reproducibility scripts.
     ../RotaRectangular/Packing/PrescribedPacking.lean
         uniform_basis_packing and its supporting development.
+    ../RotaRectangular/Packing/LinearPlacement.lean and Repair.lean
+        Linear-width placement, covering and full-circuit repair.
     ../Audit.lean, ../lean-toolchain, ../lakefile.toml and ../lake-manifest.json
         Public declarations checked, Lean version and dependency pins.
 

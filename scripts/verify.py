@@ -9,6 +9,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = "RotaRectangular"
 REQUIRED = {
+    "RotaPacking.Repair.threeMoves",
+    "RotaPacking.Covering.linearPlacement",
+    "RotaPacking.Covering.linearCover",
     "RotaPacking.Covering.ofPlacement",
     "RotaRectangular.rectangularBases",
     "RotaRectangular.commonCore",

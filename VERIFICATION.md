@@ -2,9 +2,9 @@
 
 24 December 2026 · Private review copy
 
-Lean verifies the disjoint packing bound with prescribed column matroids. It verifies the finite reduction from prescribed rows to covering. The prescribed-row theorem, the resulting asymptotic covering bound and the algorithmic claims remain unverified.
+Lean verifies the disjoint packing bound with prescribed column matroids, the finite padding reduction, placement of $k$ rows at width $m\ge456k$ for $m>0$, and the resulting $456n$ covering bound. It also verifies the general three-move repair theorem. The sharper prescribed-row and covering bounds, the binary two-move refinement and the running-time claims remain unverified.
 
-**1612 axiom reports and 230 modules replayed.** The build reused cached dependencies and unchanged project modules. The build, axiom allowlist and kernel replay passed using `leanprover/lean4:v4.36.0`.
+**1634 axiom reports and 233 modules replayed.** The build reused cached dependencies and unchanged project modules. The build, axiom allowlist and kernel replay passed using `leanprover/lean4:v4.36.0`.
 
 At width $m\ge n>0$, assume the prescribed-row conclusion for $n$ independent rows of size $m$. Add $m-n$ free directions, apply that conclusion, discard the added entries and extend every partial transversal to a basis. This preserves every original occurrence in at least one output column.
 
