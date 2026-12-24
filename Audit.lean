@@ -1725,3 +1725,7 @@ example :
 #print axioms RotaPacking.distinct_columns
 #print axioms RotaPacking.uniform_basis_packing
 #print axioms RotaPacking.prescribed_basis_packing
+#print axioms RotaPacking.Covering.padLaw
+#print axioms RotaPacking.Covering.extend
+#print axioms RotaPacking.Covering.rankCover
+#print axioms RotaPacking.Covering.ofPlacement

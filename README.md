@@ -34,9 +34,11 @@ theorem uniform_basis_packing :
 
 The complete statement and proof live in the linked file. [Audit.lean](Audit.lean) checks the exported declarations.
 
+At width $m\ge n>0$, assume the prescribed-row conclusion for $n$ independent rows of size $m$. Add $m-n$ free directions, apply that conclusion, discard the added entries and extend every partial transversal to a basis. This preserves every original occurrence in at least one output column.
+
 ## Status
 
-Lean checks the disjoint packing bound, including the version with prescribed column matroids. Covering, placement of prescribed rows and algorithmic claims are manuscript arguments only. The unrestricted conjecture remains open in this work.
+Lean verifies the disjoint packing bound with prescribed column matroids. It verifies the finite reduction from prescribed rows to covering. The prescribed-row theorem, the resulting asymptotic covering bound and the algorithmic claims remain unverified. The unrestricted conjecture remains open in this work.
 
 The manuscript has been typeset and the included checks have run. Independent review is pending. Check that the late matching and the early assignment are simultaneously valid, then reconstruct the padding step in the covering proof.
 

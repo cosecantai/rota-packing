@@ -3,7 +3,7 @@ Ancillary files for the paper
     Packing and covering by transversal bases
     Sidhartha Mani and Pranjal Mittal (Coresource AI, Inc.)
 
-Lean checks the disjoint packing bound, including the version with prescribed column matroids. Covering, placement of prescribed rows and algorithmic claims are manuscript arguments only.
+Lean verifies the disjoint packing bound with prescribed column matroids. It verifies the finite reduction from prescribed rows to covering. The prescribed-row theorem, the resulting asymptotic covering bound and the algorithmic claims remain unverified.
 
 FILES
 

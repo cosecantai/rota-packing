@@ -208,3 +208,4 @@ public import RotaRectangular.Packing.LabelProfile
 public import RotaRectangular.Packing.Instantiate
 public import RotaRectangular.Packing.SquareRoot
 public import RotaRectangular.Packing.PrescribedPacking
+public import RotaRectangular.Packing.Covering

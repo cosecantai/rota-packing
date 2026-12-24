@@ -69,7 +69,7 @@ For an absolute $K$ and all sufficiently large $n$, any $k\le n-K\sqrt{n\log n}$
 \end{theorem}
 
 \noindent
-Theorem~\ref{th:rows} uses every token of each prescribed row. It implies the covering part of Theorem~\ref{th:packing} by padding the rows. The Lean proof of packing uses adjusted parameters in the sequential construction. It verifies the packing claim alone.
+Theorem~\ref{th:rows} uses every token of each prescribed row. It implies the covering part of Theorem~\ref{th:packing} by padding the rows. The Lean proof of packing uses adjusted parameters in the sequential construction. The finite padding reduction is also formalized.
 
 \medskip
 \noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
@@ -890,7 +890,7 @@ What is missing at the square? & Section 12 & The one-defect reduction\\
 \vspace{12pt}
 
 \section*{Verification and scope}
-Lean checks the disjoint packing bound, including the version with prescribed column matroids. Covering, placement of prescribed rows and algorithmic claims are manuscript arguments only. \href{https://github.com/cosecantai/rota-packing/tree/paper-review}{Private review materials} include the sources and reproduction instructions. Independent review of this draft is pending.
+Lean verifies the disjoint packing bound with prescribed column matroids. It verifies the finite reduction from prescribed rows to covering. The prescribed-row theorem, the resulting asymptotic covering bound and the algorithmic claims remain unverified. \href{https://github.com/cosecantai/rota-packing/tree/paper-review}{Private review materials} include the sources and reproduction instructions. Independent review of this draft is pending.
 \subsection*{Use of AI tools}
 The present work follows a study of Rota's conjecture by the research agent cosecant.ai. OpenAI Codex developed the follow-up arguments and assisted with mathematical checks, Lean formalization, literature comparisons and manuscript preparation. Coresource AI, Inc., with which the authors are affiliated, develops cosecant.ai.
 \begin{thebibliography}{9}

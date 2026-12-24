@@ -2,9 +2,11 @@
 
 24 December 2026 · Private review copy
 
-Lean checks the disjoint packing bound, including the version with prescribed column matroids. Covering, placement of prescribed rows and algorithmic claims are manuscript arguments only.
+Lean verifies the disjoint packing bound with prescribed column matroids. It verifies the finite reduction from prescribed rows to covering. The prescribed-row theorem, the resulting asymptotic covering bound and the algorithmic claims remain unverified.
 
-**1608 axiom reports and 229 modules replayed.** The Lean sources match source commit `a14dcb9a0e1a6fedbdaedcbb2406ae089ec6b0c9` of the local rota-rectangular development. The review worktree started with no project build products. A local cache supplied the pinned dependencies. The build, axiom allowlist and kernel replay passed using `leanprover/lean4:v4.36.0`.
+**1612 axiom reports and 230 modules replayed.** The build reused cached dependencies and unchanged project modules. The build, axiom allowlist and kernel replay passed using `leanprover/lean4:v4.36.0`.
+
+At width $m\ge n>0$, assume the prescribed-row conclusion for $n$ independent rows of size $m$. Add $m-n$ free directions, apply that conclusion, discard the added entries and extend every partial transversal to a basis. This preserves every original occurrence in at least one output column.
 
 ## Finite checks
 
