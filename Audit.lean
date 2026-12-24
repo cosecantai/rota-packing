@@ -1751,3 +1751,21 @@ example :
 #print axioms RotaPacking.Repair.doubleOutside
 #print axioms RotaPacking.Repair.threeMoves
 #print axioms RotaPacking.Repair.destination
+
+-- Prescribed column count. The bound on k is the only size condition
+-- besides the common starting rank. No randomness hypothesis enters.
+example :
+    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ n ≥ N, ∀ k : ℕ,
+      (k:ℝ) ≤ (n:ℝ) - C * Real.sqrt (n * Real.log n) →
+      ∀ {α : Type u} (M : Fin k → Matroid α) (B : Fin n → Set α),
+      (∀ j, (M j).eRank = n) → (∀ j i, (M j).IsBase (B i)) →
+      ∃ g : Fin n → Fin k → α,
+        (∀ i j, g i j ∈ B i) ∧
+        (∀ i j l, g i j = g i l → j = l) ∧
+        (∀ j i o, g i j = g o j → i = o) ∧
+        (∀ j, (M j).IsBase (Set.range fun i => g i j)) := by
+  obtain ⟨C,hC,N,hN⟩ := RotaPacking.prescribed_basis_packing.{u}
+  refine ⟨C,hC,N,fun n hn k hk α M B rank rows => ?_⟩
+  obtain ⟨g,hr,hc⟩ := hN n hn k hk M B rank rows
+  exact ⟨g,fun i => (hr i).2,fun i _ _ e => (hr i).1 e,
+    fun j _ _ e => (hc j).1 e,fun j => (hc j).2⟩

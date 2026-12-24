@@ -286,6 +286,7 @@ theorem threeMoves (top : ∀ U, ρ U ≤ n) (A : Fin n → Fin n → E)
   have := law.sub H K
   omega
 
+omit [Fintype E] in
 /-- The last target either has full rank or rank n-1 with a dependent
 proper subcolumn. The latter contains a shorter circuit. -/
 theorem destination (g : Good ρ Y) (stop : ¬ Full ρ (put Y j x)) :

@@ -3,20 +3,22 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1.15in]{geometry}
-\usepackage{booktabs,array,enumitem,xcolor,microtype,mathtools,graphicx,longtable,calc}
+\usepackage{booktabs,array,enumitem,xcolor,microtype,mathtools}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\hypersetup{pdfauthor={Sidhartha Mani and Pranjal Mittal},pdftitle={Packing and covering by transversal bases}}
+\hypersetup{pdfauthor={Sidhartha Mani and Pranjal Mittal},pdftitle={Packing transversal bases in Rota's basis conjecture}}
 \colorlet{ink}{black}
 \colorlet{teal}{black}
 \colorlet{mist}{black!4}
 \setlist{nosep,leftmargin=1.9em,topsep=3pt}
 \providecommand{\tightlist}{}
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
 \emergencystretch=2em
 \allowdisplaybreaks
 \raggedbottom
-\title[Packing and covering by transversal bases]{Packing and covering by transversal bases}
+\title[Packing transversal bases]{Packing transversal bases in Rota's basis conjecture}
 \author{Sidhartha Mani}
 \author{Pranjal Mittal}
 \address{Coresource AI, Inc., San Francisco, CA, USA}
@@ -24,8 +26,10 @@
 \email[P. Mittal]{pranjal@coresource.ai}
 
 \subjclass[2020]{05B35, 05D15}
-\keywords{Rota's basis conjecture, matroids, transversal bases, packing, covering, matroid intersection}
-\date{Private draft, December 24, 2026}
+\keywords{Rota's basis conjecture, matroids, transversal bases, packing, matroid intersection}
+
+
+\newcommand{\repo}{https://github.com/cosecantai/rota-packing}
 \newcommand{\ve}{\mathbf{1}}
 \newcommand{\ind}[1]{\ve_{#1}}
 \newcommand{\R}{\mathbb R}
@@ -48,54 +52,36 @@
 \newcommand{\ra}{\rho}
 \begin{document}
 \begin{abstract}
-Given $n$ bases of a rank-$n$ matroid, we study how many disjoint bases can be chosen with one occurrence from each input row. For all sufficiently large $n$, we obtain at least $n-C\sqrt{n\log n}$ such bases for an absolute constant $C$. We also give arguments for a covering with at most $n+C\sqrt{n\log n}$ bases and for placing almost all prescribed rows. The packing bound has a Lean formalization. The covering and row-placement arguments await independent review.
+Given $n$ bases of a rank-$n$ matroid, we find at least $n-C\sqrt{n\log n}$ disjoint transversal bases for an absolute constant $C$ and all sufficiently large $n$. Each transversal uses one occurrence from each input basis. The same bound holds when each output column has its own matroid and every input basis is a basis in every column matroid. We formalize both results in Lean~4.
 \end{abstract}
 \maketitle
-Let $B_1,\ldots,B_n$ be bases of a matroid of rank $n$. Arrange them as rows. We treat every occurrence as a separate token, including parallel copies for repeated elements. A \emph{transversal basis} is a basis with one token from each row. Packing asks how many such bases can be taken disjointly. Covering asks how few are needed to use every token at least once.
 
-\medskip
+\section{Introduction}
+Write the bases $B_1,\ldots,B_n$ as rows. An occurrence, or \emph{token}, is a pair $(i,x)$ with $x\in B_i$. Equal labels in different rows give distinct tokens. In each matroid we can represent them by parallel copies. A \emph{transversal basis} uses one token per row, with distinct labels forming a basis. Rota's basis conjecture asks whether the tokens can always be partitioned into $n$ transversal bases. We bound the number of full columns one can obtain when some tokens may remain unused.
 
 \begin{theorem}\label{th:packing}
-For an absolute $C$ and all sufficiently large $n$, every such instance admits a packing of at least $n-C\sqrt{n\log n}$ transversal bases and a covering by at most $n+C\sqrt{n\log n}$ transversal bases.
+There are absolute constants $C>0$ and $N$ such that for each integer $n\ge N$ there is an integer $m$ with
+\[
+ n/2\le m\le n,\qquad m\ge n-C\sqrt{n\log n}
+\]
+having the following property. Let $0\le k\le m$ and let $M_1,\ldots,M_k$ be rank-$n$ matroids on a common ground set. Suppose each of $B_1,\ldots,B_n$ is a basis in every $M_j$. Then we can choose $x_{ij}\in B_i$ such that the entries in each row are distinct and the entries in column $j$ are distinct and form a basis of $M_j$. Thus no two columns use the same token.
 \end{theorem}
 
+\begin{corollary}
+For all sufficiently large $n$, any $n$ bases of a rank-$n$ matroid admit at least $n-C\sqrt{n\log n}$ pairwise disjoint transversal bases.
+\end{corollary}
+\begin{proof}
+Take $k=m$ and use the given matroid in every column.
+\end{proof}
 
-\medskip
-\noindent
-The arguments allow \emph{a different matroid for each output column}, provided that every original row is a basis in each of them. In the packing assertion one can prescribe any $m\le n-C\sqrt{n\log n}$ column matroids. In the covering assertion one may prescribe $\lfloor n+C\sqrt{n\log n}\rfloor$ of them.
+Montgomery and Sauermann \cite{ms} obtained $(1-o(1))n$ disjoint transversal bases. Wu and Peng \cite{wp} report a packing error of order $n^{11/12}(\log n)^{1/3}$. Theorem~\ref{th:packing} reduces the error to order $\sqrt{n\log n}$ and allows the column matroids to be prescribed before the assignment.
 
-\begin{theorem}\label{th:rows}
-For an absolute $K$ and all sufficiently large $n$, any $k\le n-K\sqrt{n\log n}$ prescribed independent rows of size $n$ can be ordered to give $n$ independent columns. The same holds for different column matroids if each row is independent in each.
-\end{theorem}
-
-\noindent
-Theorem~\ref{th:rows} uses every token of each prescribed row. It implies the covering part of Theorem~\ref{th:packing} by padding the rows. The Lean proof of packing uses adjusted parameters in the sequential construction. The finite padding reduction is also formalized.
-
-\medskip
-\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
-\toprule
-\textbf{Guarantee} & \textbf{What is filled} & \textbf{Use of tokens}\\
-\midrule
-Packing & Nearly $n$ full columns & At most once\\
-Covering & Slightly over $n$ full columns & At least once\\
-Prescribed rows & Nearly $n$ rows, all $n$ columns & Exactly once in those rows\\
-\bottomrule
-\end{tabular*}
-\smallskip
-
-\head{Context}
-Montgomery and Sauermann \cite[Theorems 1.5 and 1.6]{ms} prove packing and covering with errors $o(n)$. A preprint of Wu and Peng \cite{wp} reports errors of orders $n^{11/12}(\log n)^{1/3}$ and $n^{2/3}(\log n)^{1/3}$ respectively. See also \cite{gw} for the prescribed-row problem and \cite{ampsz} for algorithmic covering by matroid intersection coloring. We make no priority claim.
-
-\head{The exact question}
-Rota's basis conjecture asks for $n$ disjoint transversal bases in a single matroid. The arguments here spend a surplus of tokens or positions. The last section gives a separate exact exchange lemma and explains the remaining difficulty.
-
-
-
-\section{Live bases and the two constructions}\label{sec:live}
-Truncate the column matroids to rank $n$ if necessary. Work in the contraction of each column matroid by the tokens already placed there. At remaining rank $d$, keep a \emph{live basis} of $d$ tokens from the original row at every still unfilled position of that column. Initially these lists are the rows themselves. A token used in a different column may remain in a live list. We impose the restriction on reuse separately.
+The difficulty comes near the end of a sequential construction, when few choices remain in a column. We reserve positions throughout the array. This keeps enough choices available to finish the late rows and leaves a separate problem of completing the early rows without reusing tokens.
+\section{Live bases}\label{sec:live}
+Restrict each matroid to the finite set of input tokens, with repeated labels represented by parallel copies. Work in the contraction of each column matroid by the tokens already placed there. At remaining rank $d$, keep a \emph{live basis} of $d$ tokens from the original row at every still unfilled position of that column. Initially these lists are the rows themselves. A token used in a different column may remain in a live list. We impose the restriction on reuse separately.
 
 \begin{lemma}\label{lem:couple}
-If $B,D$ are bases of a matroid, there is a bijection $f:B\to D$ for which $D-f(x)+x$ is a basis for every $x\in B$.
+If $B,D$ are finite bases of a matroid, there is a bijection $f:B\to D$ for which $D-f(x)+x$ is a basis for every $x\in B$.
 \end{lemma}
 \begin{proof}
 Join $x$ to the elements it can replace. Its neighbours span it by the fundamental circuit property, with a common element allowed to replace itself. The union of the neighbourhoods of any subset of $B$ therefore has at least the size of that subset. Apply Hall's theorem.
@@ -103,9 +89,6 @@ Join $x$ to the elements it can replace. Its neighbours span it by the fundament
 
 \head{One step}
 Consider a row $i$ and a set of columns active at this step. Join each active column to its live tokens in row $i$. Choose a matching covering those columns. At each active column contract its chosen token. For every other unfilled position in that column, delete the image of that token under a bijection from Lemma~\ref{lem:couple} between the two live bases. This preserves the invariant. The bijections are fixed before the draw. We use deterministic rules depending only on the past in their respective columns.
-
-\head{Prescribed rows}
-Use all $n$ columns at every step. The current graph has constant degree on the column side. The main issue is that a token may have too few neighbours. We balance a fractional matching, then sample a perfect matching with accurately controlled marginals. The coefficient in the error bound for a sum of specified edges is important. A fixed loss there could accumulate into a power of $n$.
 
 \head{Packing}
 Use fewer columns and leave a prescribed set of positions, called holes, in each row. A column with many early holes never reaches very low rank during the main stage. In the late rows we propose several distinct unused tokens per hole and temporarily contract all proposals. This certifies simultaneous independence. Matchings in the rows will choose just one of them in each hole. We use marked tokens to fill the early holes, one column at a time. A comparison of probability laws permits the analysis of these choices in a few columns without exposing all the other columns first.
@@ -122,13 +105,12 @@ Let $P$ be a nonnegative doubly stochastic matrix of order $n/2\le N\le n$, and 
 \end{equation}
 Give a perfect matching $M$ weight $\prod_x P_{x,M(x)}$ and normalize. A positive matching exists by Hall's theorem.
 
-\begin{lemma}\label{lem:switch}
+\head{Switch estimate}
 Condition on any extendible collection of at most $c_*z$ positive matching edges, for a fixed constant $c_*$. For any further edge $xy$ disjoint from these, its conditional probability is
 \begin{equation}\label{eq:marg}
  P_{xy}\big(1+O_{c_*}(z^2/b)\big).
 \end{equation}
 We may also multiply matching weights by a positive function $f(M)$. If $f$ changes by a factor between $\e^{-a}$ and $\e^a$ on each switch used below, then the conditional \emph{odds} for $xy$ lie between $\e^{-a}$ and $\e^a$ times the expression in \eqref{eq:marg}.
-\end{lemma}
 
 \begin{proof}
 For a given matching set $W_{uv}=P_{u,M(v)}$. This just permutes columns of $P$. For $l\ge 10z$, each entry of $W^l$ differs from $1/N$ by at most $2^{-l}\le n^{-6}$ since $W^l-J_N=(W-J_N)^l$. For any positive length every entry is at most $10/b$.
@@ -155,7 +137,7 @@ For each sufficiently small fixed $\varepsilon>0$, with no conditioning and for 
 \begin{equation}\label{eq:dummy}
  \Pr\big(\abs{X-\mu}>\varepsilon\mu\big)\le 2\exp(-c\varepsilon^2\mu/z).
 \end{equation}
-Weight by $\exp(\theta X)$. Each switch changes $X$ by at most $\lceil32z\rceil$. For $|\theta|\le c'\varepsilon/z$ with $c'$ sufficiently small, the odds estimate in Lemma~\ref{lem:switch} and the bound on the largest entry show that the new mean is between $(1-\varepsilon/2)\mu$ and $(1+\varepsilon/2)\mu$. Integrate this derivative of the log moment generating function from zero to either endpoint and apply Markov's inequality.
+Weight by $\exp(\theta X)$. Each switch changes $X$ by at most $\lceil32z\rceil$. For $|\theta|\le c'\varepsilon/z$ with $c'$ sufficiently small, the odds estimate in the switch estimate and the bound on the largest entry show that the new mean is between $(1-\varepsilon/2)\mu$ and $(1+\varepsilon/2)\mu$. Integrate this derivative of the log moment generating function from zero to either endpoint and apply Markov's inequality.
 
 Third, consider any set of at most $Cb$ specified edges with total matching count $Z$, under the original law. For $1\le a\le m_0=\lceil100z\rceil$,
 \begin{equation}\label{eq:factor}
@@ -163,7 +145,7 @@ Third, consider any set of at most $Cb$ specified edges with total matching coun
 \end{equation}
 In particular $\E Z^2=O_C(1)$ and $\Pr(Z\ge m_0)\le n^{-100}$ for large $n$. We use clipped counts when forming martingales. With polynomially many counts of the orders below, a union bound shows that clipping is unnecessary on an event of probability $1-o(1)$. The concentration estimates themselves use the stopped variables \emph{before} conditioning on this event.
 
-\subsection{Martingale conventions}
+\section{Martingale conventions}
 For centered scalar increments bounded in absolute value by $B$ with total predictable second moment at most $V$, their sum $Y$ satisfies
 \begin{equation}\label{eq:freed}
  \Pr(|Y|\ge t)\le 2\exp\big(-c\min(t^2/V,t/B)\big).
@@ -171,141 +153,6 @@ For centered scalar increments bounded in absolute value by $B$ with total predi
 Indeed for $0\le\theta\le 1/B$ expand $\e^{\theta x}\le1+\theta x+2\theta^2x^2$ for $|x|\le B$. Subtract twice $\theta^2$ times the running conditional second moment from the exponent of the scaled sum. The resulting exponential is a supermartingale. Apply Markov with $\theta=\min(1/B,t/(4V))$ for both signs. The zero variance case is deterministic.
 
 We also use Tropp's rectangular matrix inequality \cite[Corollary 1.3]{tropp}. For dimensions at most $n$, a step norm bound $B$ and a bound $V$ on the norms of both predictable variance matrices give a sum of norm at most $C'(\sqrt{Vz}+Bz)$ outside an event of probability at most $n^{-30}$. The two variance matrices sum conditional expectations of $DD^{\mathsf T}$ and $D^{\mathsf T}D$ for the centered matrix increments $D$.
-
-
-
-\section{Balancing when every token must be used}\label{sec:bal}
-At any step in Theorem~\ref{th:rows}, the graph of a row to be played has $n$ left vertices (columns) and $n$ right vertices (tokens). Let $A$ be its adjacency matrix. Every left degree equals $d\ge L$. Write $d_y$ for the right degrees, $U=A/d$, $\eta_y=d_y/d-1$, and $\delta=\max_y|\eta_y|$. Suppose for sufficiently small $\beta>0$ that
-\begin{equation}\label{eq:rowcond}
- \delta\le\beta,\quad n/d^2\le\beta,\quad
- \abs{(AA^{\mathsf T})_{xx'}-d^2/n}\le\beta d^2/n\quad(x\ne x').
-\end{equation}
-
-\begin{lemma}\label{lem:balance}
-There is a random perfect matching with edge probabilities $p_{xy}$ satisfying
-\begin{align}
- |dp_{xy}-1|&=O(\delta+z^2/d),\label{eq:rowedge}\\
- \left|\sum_{x\in S}(p_{x y_x}-1/d)\right|
- &\le \delta+O(\sqrt\beta\,\delta+z^2/d) \label{eq:rowsum}
-\end{align}
-for $|S|\le(1+\beta)d$ and any one neighbour $y_x$ of each $x\in S$. The $y_x$ need not be distinct. The joint probability for $a\le m_0$ specified distinct edges is at most $(4/d)^a$.
-\end{lemma}
-
-\begin{proof}
-Set $Q=U-J_n$. The identity $QQ^{\mathsf T}=UU^{\mathsf T}-J_n$ and the absolute row sums give $\|Q\|\le\sqrt{\beta+1/d}$. For a mean-zero vector $v$ on the right and any set $S$ of at most $2d$ left vertices,
-\begin{equation}\label{eq:local}
- d^{-1}\sum_{x\in S}|(Uv)_x|\le3\sqrt\beta\,\|v\|_\infty .
-\end{equation}
-Indeed choose a sign vector $s$ supported on $S$ to take the absolute values. We have $\norm{Q^{\mathsf T}s}_2^2\le |S|/d+|S|^2\beta/n$. Multiply its square root by $\sqrt n\|v\|_\infty/d$ and use \eqref{eq:rowcond}.
-
-On the mean-zero subspace consider $\mathcal D=\diag(1+\eta)-U^{\mathsf T}U$. This symmetric operator kills the constant vector and preserves the subspace. Applying \eqref{eq:local} to the neighbours of each $y$ gives
-\[
- \|(\mathcal D-I)v\|_\infty\le(\delta+3\sqrt\beta)\|v\|_\infty .
-\]
-Hence $\mathcal D v=\eta$ has a mean-zero solution with $\|v\|_\infty\le(1+O(\sqrt\beta))\delta$. Define
-\[
- P_{xy}=U_{xy}(1-v_y+(Uv)_x).
-\]
-This is nonnegative with row sums one and column sums $1+\eta-\mathcal Dv=\ve$. Since $|P-U|\le4\delta U$ entrywise, the norm of $P-U$ is $O(\delta)$ by the maximum absolute row and column sums. Therefore \eqref{eq:mix} holds with $b=d$.
-
-
-
-For $P$ in place of $p$, the left side of \eqref{eq:rowsum} is at most
-\[
- (|S|/d+3\sqrt\beta)\|v\|_\infty .
-\]
-This is where the leading coefficient one is obtained. Apply Lemma~\ref{lem:switch} to $P$. The rounding contributes $O(z^2/d)$ to both bounds. Conditional probabilities for disjoint specified edges are at most $4/d$, proving the joint estimate.
-\end{proof}
-
-\section{Prescribing almost every row}\label{sec:rowproof}
-Use the live basis process of Section~\ref{sec:live} in all $n$ columns. We can choose any unplayed row at each step and apply Lemma~\ref{lem:balance}. At common remaining degree $d$ let $R_d$ be the maximum error of a right degree from $d$ and $C_d$ the maximum error of a left codegree from $d^2/n$ in any remaining row graph. Errors here are absolute. A maximum over an empty set is zero.
-
-Use constants $A_0,B_0,K$ in that order, with $1\le A_0\le B_0\ll K$, and stop at the first failure of
-\begin{equation}\label{eq:guards}
- R_d\le A_0 L,\qquad C_d\le B_0 Ld/n,\qquad d\ge\lceil KL\rceil ,
-\end{equation}
-or after the required steps. We never take a step starting at $d\le\lceil KL\rceil$. While the controls hold at degree $s$, hypotheses \eqref{eq:rowcond} hold with $\beta_s=B_0L/s$ and $\delta\le R_s/s$. All stepwise expectations below are conditional on the past.
-
-\subsection{Right degrees}
-In a future row graph let a token have degree $s+r_0$. Its number $Z$ of deletions counts matched edges among $s+r_0$ specified edges of the current row, one at each incident column. This holds because the live basis bijection gives one preimage of the token. By \eqref{eq:rowsum},
-\[
- \left|\E Z-\frac{s+r_0}{s}\right|
- \le R_s/s+O\left(\sqrt{\beta_s}\,A_0 L/s+z^2/s\right).
-\]
-The joint estimate gives bounded conditional second moment and the clipping bound of \eqref{eq:factor}. Use $Z^*=\min(Z,m_0)$ and $\xi_s=\E Z^*-Z^*$. On paths with no clipping the new signed error satisfies
-\begin{equation}\label{eq:recR}
- r_{\rm new}=(1-1/s)r_0+b_s+\xi_s,\quad
- |b_s|\le R_s/s+c_1(\sqrt{\beta_s}\, A_0L/s+z^2/s).
-\end{equation}
-The mean correction for clipping is at most $n^{-99}$ and is included in the bound. Centered increments are zero after stopping and at steps where the indicated row is played or has already been played. These conditions are known before the draw.
-
-
-
-\subsection{Left codegrees}
-In a future row graph, let $w$ be the number of common neighbours of two distinct columns. Each of the $w$ can be lost from the intersection by either of two specified matched edges. The two edges have distinct left endpoints and may share their right endpoint. In the latter case the joint probability is zero. For the loss $Z$, \eqref{eq:rowedge} and the joint bound imply
-\[
- \E Z=2w/s+O\big(w(A_0L+z^2+1)/s^2\big).
-\]
-Since $w\le2s^2/n$, $0\le Z\le2$ and $\E Z^2\le2\E Z=O(s/n)$. For $c=w-s^2/n$ this gives
-\begin{equation}\label{eq:recC}
- c_{\rm new}=(1-2/s)c+f_s+\zeta_s,\qquad
- |f_s|\le c_2 A_0L/n,\qquad \zeta_s=\E Z-Z .
-\end{equation}
-This includes the term $1/n$ from the expansion of $(s-1)^2/n$.
-
-\subsection{Simultaneous concentration}
-For the recurrences \eqref{eq:recR} and \eqref{eq:recC}, products of subsequent coefficients from degree $s-1$ down to degree $d$ give the respective weights
-\[
- u_{d,s}=\frac d{s-1},\qquad v_{d,s}=\frac{d(d-1)}{(s-1)(s-2)} .
-\]
-Both are at most one. Comparing sums with integrals gives
-\[
- \sum_{s>d}u_{d,s}^2=O(d),\qquad
- \sum_{s>d}v_{d,s}^2s/n=O(d^2/n),\qquad
- \sum_{s>d}v_{d,s}=O(d).
-\]
-For sufficiently large absolute $c_3$, with probability $1-o(1)$ we have simultaneously for all tracked quantities and endpoints
-\begin{equation}\label{eq:concm}
- \left|\sum_{s>d} u_{d,s}\xi_s\right|\le c_3\sqrt{dz},
- \qquad
- \left|\sum_{s>d}v_{d,s}\zeta_s\right|\le c_3dL/n.
-\end{equation}
-Indeed the variance bounds in \eqref{eq:freed} are $O(d)$ and $O(d^2/n)$ and the increment bounds are $m_0$ and 2. Since $\sqrt{dz}\gg z^2$ and $dL/n\ge z$, failure probabilities below $2n^{-10}$ suffice by a union bound over $O(n^4)$ choices. Intersect with the event of no clipping.
-
-At any time up to and including the first failure, every still unplayed graph has been a future graph at every preceding step. Telescope the recurrences from zero initial errors. For the left codegrees,
-\begin{equation}\label{eq:cend}
- C_d\le(c_4 A_0+c_3)Ld/n.
-\end{equation}
-In particular, controlling the codegrees costs a constant which may be chosen after the right degree tolerance.
-
-
-
-\subsection{The leading error in the right degrees}
-From \eqref{eq:recR} and \eqref{eq:concm} we have
-\begin{equation}\label{eq:renewal}
- R_d\le a_d+\sum_{s=d+1}^n\frac{d}{s(s-1)}R_s,\qquad
- a_d=c_5\left(\sqrt{dz}+z^2+A_0L\sqrt{B_0L/d}\right).
-\end{equation}
-Here $\sum_{s>d}d/(s(s-1))\le1$ and $\beta_s\le B_0L/d$. Exact iteration gives
-\[
- R_d\le a_d+\sum_{s=d+1}^n a_s/s.
-\]
-For descending induction, the coefficient of $a_t$ with $t>d$ after substituting the bounds for $R_s$ on the right of \eqref{eq:renewal} is
-\[
- \frac{d}{t(t-1)}+\frac1t\sum_{s=d+1}^{t-1}\frac{d}{s(s-1)}=\frac1t.
-\]
-Summing the three terms separately gives
-\begin{equation}\label{eq:rend}
- R_d\le c_6\left(L+z^3+A_0L\sqrt{B_0L/d}\right).
-\end{equation}
-For the first and third terms use $\sum_{s\le n}s^{-1/2}\le2\sqrt n$ and $\sum_{s>d}s^{-3/2}\le2/\sqrt d$.
-
-Choose $A_0>\max(1,4c_6)$, then $B_0>\max(A_0,c_4 A_0+c_3)$, then $K$ so large that $c_6\sqrt{B_0/K}<1/4$ and $B_0/K$ is sufficiently small for Section~\ref{sec:bal}. For large $n$, $z^3=o(L)$. Equations \eqref{eq:cend} and \eqref{eq:rend} exclude a first failure. This proves Theorem~\ref{th:rows}.
-
-\subsection{Covering by padding}
-Set $N=n+\lceil2K\sqrt{n\log n}\rceil$. Then $n\le N-K\sqrt{N\log N}$ for sufficiently large $n$. Adjoin $N-n$ independent directions by direct sum with a free matroid in each column. Extend each of the $n$ rows by a copy of each of those directions. Take separate parallel occurrences for copies of the same direction.
-
-Apply Theorem~\ref{th:rows} at width $N$ and discard the added entries. Every original token is now used once. Every column is independent and uses at most one token from each row. If a row is absent from a particular column, that column has rank below $n$ and the row spans. We may therefore append a token of that row outside the current span. Repeat until every column is full. This last step may reuse tokens in different columns, as allowed for covering. If more output columns were prescribed, each extra one can be filled in turn by the same argument.
 
 
 
@@ -317,7 +164,7 @@ Use $\eta=10^{-3}$ as a tolerance and put $t_0=\lceil20z\rceil$. Choose fresh la
  r=A\sqrt{nz},\qquad \rho=r/n,\qquad p=B\rho,\qquad
  m=n-\lceil4pn\rceil .
 \]
-For smaller $m$ append copies of a column matroid. Write $s_i=n-i+1$, $b_i=\max(r,s_i)$. Row $i$ is early if $s_i>n/2$ and late otherwise. Set $q_i=K\sqrt{z/b_i}$ in late rows. In every early row take $q_i=q_{\rm E}$ so that $\sum_i q_i=r$. The sum in late rows is at most $2K\sqrt{nz}$, hence $\rho\le q_{\rm E}\le 2\rho$ when $A$ is large. All probabilities are $o(1)$.
+Write $s_i=n-i+1$, $b_i=\max(r,s_i)$. Row $i$ is early if $s_i>n/2$ and late otherwise. Set $q_i=K\sqrt{z/b_i}$ in late rows. In every early row take $q_i=q_{\rm E}$ so that $\sum_i q_i=r$. The sum in late rows is at most $2K\sqrt{nz}$, hence $\rho\le q_{\rm E}\le 2\rho$ when $A$ is large. All probabilities are $o(1)$.
 
 \subsection{A fixed pattern}
 
@@ -355,7 +202,7 @@ When processing row $i$, call columns outside $J_i$ active. In an early row mark
 \[
  \frac{1-\ell_x}{N-(m-|J_i|)} .
 \]
-Sample the matching of Section~2. At active columns play its assigned token and perform the live basis updates of Section~1 for all unfilled positions. At the other columns do nothing. Earlier holes continue receiving updates. For late $i$ the dummy partners $U_i$ are exactly the unused tokens of that row and $|U_i|=\tau_i n$.
+Sample the matching of Section~3. At active columns play its assigned token and perform the live basis updates of Section~2 for all unfilled positions. At the other columns do nothing. Earlier holes continue receiving updates. For late $i$ the dummy partners $U_i$ are exactly the unused tokens of that row and $|U_i|=\tau_i n$.
 
 The rule stops on failure of the controls in Section~6. For early rows use the additional coin tests
 \begin{equation*}
@@ -444,7 +291,7 @@ This uses the two-edge bound and $d_j\asymp b_i$. Truncation can only decrease t
 
 
 
-By the matrix estimate of Section~2, a centered sum with step norm at most $L_0$ and both predictable variance norms at most $v$ has norm at most $C(\sqrt{vz}+L_0 z)$ except with probability at most $n^{-30}$ in these dimensions. At any endpoint the resulting bound on the change from the start of the tracked interval, including drifts, is
+By the matrix estimate of Section~4, a centered sum with step norm at most $L_0$ and both predictable variance norms at most $v$ has norm at most $C(\sqrt{vz}+L_0 z)$ except with probability at most $n^{-30}$ in these dimensions. At any endpoint the resulting bound on the change from the start of the tracked interval, including drifts, is
 \begin{equation*}
  C_4\left(\sqrt{u z/b}+z^{3/2}/b+u z^2/b\right)+O(n^{-70}). \tag{P8}
 \end{equation*}
@@ -490,7 +337,7 @@ To pass from normalized rows to adjacency, multiply by the diagonal of final ran
 
 At the start of a step, (P5) for the active set gives the right weight sums $1-\tau_i+O(\sqrt{z/b_i})$ before any marking. For late rows the error is at most $\eta\tau_i/32$ by the choice of $K$. For early rows the error is at most $p/10$ since $b_i>n/2$ and $B,A$ are large. On (P3), deleting marked tokens and renormalizing the active rows gives weight sum within $p/5$ of $1-\tau_i+p$, with $\tau_i=4p+a_i+O(1/n)$. In both cases $N$ exceeds the number of active columns, the dummy entries are positive and at most $3/n$, and the matrix is doubly stochastic.
 
-The active block has norm distance $o(1)$ from the corresponding constant block of $J_N$ by (P7). Indeed one restricts rows and columns, multiplies rows by $1+O(p)$ and changes constant entries by $O(p/n)$. The dummy block has $o(n)$ rows with entries $O(1/n)$, so its contribution is $o(1)$ in Frobenius norm. Thus Section~2 applies, including the maximum entry bound. This verifies the premise of every stopped estimate. The first-failure argument in Sections~6.1 to 6.3 now gives success of the main stage with probability $1-o(1)$.
+The active block has norm distance $o(1)$ from the corresponding constant block of $J_N$ by (P7). Indeed one restricts rows and columns, multiplies rows by $1+O(p)$ and changes constant entries by $O(p/n)$. The dummy block has $o(n)$ rows with entries $O(1/n)$, so its contribution is $o(1)$ in Frobenius norm. Thus Section~3 applies, including the maximum entry bound. This verifies the premise of every stopped estimate. The first-failure argument in Sections~6.1 to 6.3 now gives success of the main stage with probability $1-o(1)$.
 
 Two further consequences of (P5) at the endpoint will be useful. For early $l$, any token belongs to at most
 \begin{equation*}
@@ -588,7 +435,7 @@ Generate proposals in increasing order of the late row $i$. At each hole $(i,j)$
 \]
 If there is leftover probability, with that probability terminate proposals at this cell. We will show the list is large enough that padding is unnecessary with high probability.
 
-In each column separately, temporarily contract all proposals at a hole, updating the live bases at all later late holes by the bijections of Section~1. Within a cell the remaining tokens of its live basis remain a basis after each such contraction, so all its proposals are independent together with the earlier ones. At most $P_*$ temporary contractions occur in any column and we choose $A$ so large that
+In each column separately, temporarily contract all proposals at a hole, updating the live bases at all later late holes by the bijections of Section~2. Within a cell the remaining tokens of its live basis remain a basis after each such contraction, so all its proposals are independent together with the earlier ones. At most $P_*$ temporary contractions occur in any column and we choose $A$ so large that
 \begin{equation*}
  P_*/r\le \delta_0 \tag{P15}
 \end{equation*}
@@ -610,7 +457,7 @@ To verify (P16), recall that $i$ is late. The main matching conditioned on the a
 \[
  f(M)=\prod_{b'=0}^{a-1}\frac1{\max(D_i/3,|U_i\cap L'_{ij}|-b')}.
 \]
-This is exactly the additional likelihood of the observed ordered prefix. The membership constraints can be disintegrated by fixing the distinct dummy partners for these tokens. For any such conditioning there are at most $t_0+h_i$ frozen edges. Each switch of Section~2 changes the list intersection size by at most $k=\lceil32z\rceil$. Thus the change in $\log f$ is at most $3h_i k/D_i\le1$ by the choices of $A,K$. Equation \eqref{eq:marg} with its tilted version now bounds the probability of any new token belonging to $U_i$ by $C\tau_i$, summing over the dummy edges. This holds for every assignment of frozen dummy partners and therefore also for their mixture. Multiplication by at most $3/D_i$ proves (P16). A previously drawn token cannot be drawn again.
+This is exactly the additional likelihood of the observed ordered prefix. The membership constraints can be disintegrated by fixing the distinct dummy partners for these tokens. For any such conditioning there are at most $t_0+h_i$ frozen edges. Each switch of Section~3 changes the list intersection size by at most $k=\lceil32z\rceil$. Thus the change in $\log f$ is at most $3h_i k/D_i\le1$ by the choices of $A,K$. Equation \eqref{eq:marg} with its tilted version now bounds the probability of any new token belonging to $U_i$ by $C\tau_i$, summing over the dummy edges. This holds for every assignment of frozen dummy partners and therefore also for their mixture. Multiplication by at most $3/D_i$ proves (P16). A previously drawn token cannot be drawn again.
 
 In particular, if a specific token $x$ of a later live basis in this column is still present, at most one currently live proposal token can cause its deletion, by the bijection rule. The target can depend on earlier draws. The chance of deletion in this cell is at most $C_6 h_i/r$. For several columns we can apply this argument successively to one designated cell in each of several \emph{distinct rows}, revealing the other columns' proposals of each such row afterwards. This last order matters because the different holes of the same row share $U_i$.
 
@@ -770,149 +617,24 @@ Thus no stop occurs with probability $1-o(1)$. Each marked token is used at most
 
 \subsection{Constant choices and scope}
 
-The bounds in Sections~2 to 6 have absolute constants chosen before the main parameters. Choose $K$ sufficiently large for the main matching and restricted norm estimates. The constant $C_0$ in Section~5.1 is absolute. Once $AK$ is large, the tilt in Section~8.2 is bounded by one and $C_6$ is absolute. Fix $\delta_0$ for the tails in Sections~9 to 10. Take $A$ sufficiently large for (P9) to (P14), the tilt and $P_*/r\le\delta_0$. Take $B$ sufficiently large for Section~10. All requirements on $n$ are imposed last. In particular $C=5AB$ covers rounding in the packing assertion. Enlarging it for the earlier covering argument proves both parts of Theorem~\ref{th:packing}.
+The bounds in Sections~3 to 6 have absolute constants chosen before the main parameters. Choose $K$ sufficiently large for the main matching and restricted norm estimates. The constant $C_0$ in Section~5.1 is absolute. Once $AK$ is large, the tilt in Section~8.2 is bounded by one and $C_6$ is absolute. Fix $\delta_0$ for the tails in Sections~9 to 10. Take $A$ sufficiently large for (P9) to (P14), the tilt and $P_*/r\le\delta_0$. Take $B$ sufficiently large for Section~10. All requirements on $n$ are imposed last. In particular $C=5AB$ covers rounding in the packing assertion. For sufficiently large $n$ we have $m\ge n/2$. For $0<k<m$, repeat the first column matroid to reach $m$ columns and retain only the first $k$ columns of the packing. For $k=0$ the empty assignment suffices. This proves Theorem~\ref{th:packing}.
 
 \head{Where the surplus is used}
 In the main matching, unused tokens accommodate the error in the right weight sums. In the late rows, the surplus controls the number of proposals needed for the large Hall tests. In the early rows it lets us choose a large enough set of marks that the cost of sharing a token across columns is small compared with the number of available witnesses. Each of these uses depends on the ratio between the constants. The proof gives no transition to zero surplus.
 
+\subsection*{Formal verification}
+\begingroup\raggedright
+The \href{\repo}{Lean 4 development} uses the namespace \texttt{RotaPacking}. It proves Theorem~\ref{th:packing} as
+\texttt{uniform\_basis\_packing} and its single-matroid corollary as
+\texttt{rainbow\_basis\_packing}.
+The result for prescribed $k\le n-C\sqrt{n\log n}$ is also available as
+\texttt{prescribed\_basis\_packing}. The formal proof uses finite probability spaces and fixes numerical parameters for the estimates. The asymptotic arguments above describe the construction. The formal statements start with matroids and bases in Mathlib.\par\endgroup
 
-
-\section{Sampling with rank oracles}
-The constructions give randomized polynomial-time algorithms for sufficiently large $n$ with rank oracles. This is an asymptotic statement with unspecified absolute constants. Even the thresholds in Section~5 are very large. The only point of this section is to explain the cost of the probabilistic choices.
-
-\head{Main matchings}
-To sample a matching of weight $\prod_xP_{x,M(x)}$, expose its rows in order. With the remaining matrix $Q$, the conditional weights for the first partner $j$ are
-\[
- Q_{1j}\operatorname{per}(Q_{-1,-j}),
-\]
-where the subscript deletes a row and column. Check zeros by ordinary bipartite matching. Estimate positive permanents by the randomized scheme of Jerrum, Sinclair and Vigoda \cite{jsv}, taking relative error $n^{-12}$ and per-call failure probability $n^{-12}$. Normalize the estimates and draw the partner. A draw changes by $O(n^{-12})$ in total variation on accurate estimates, uniformly over successful prior draws. A union bound and sequential coupling over $O(n^3)$ calls cost $o(1)$ in total failure probability. The reference law of Section~7 is only an analysis tool.
-
-\head{Independent representatives}
-In Section~10.4 it suffices to use marginal bound $2/k_0$ instead of $1/k_0$. This doubles the positive term in the exponent in (P21), absorbed by taking $B$ larger. The weaker distribution can be computed directly. Start every available token with weight one. Find a minimum-weight common independent set of size $e$ in the row partition matroid and the contracted column matroid by weighted matroid intersection \cite{schrijver}. Double the weights of the chosen tokens and repeat $T=\lceil10 k_0\log n\rceil$ times. At each round the set costs at most $1/k_0$ of the current total by Section~10.3. Consequently a token used $a$ times satisfies
-\[
- 2^a\le n^2(1+1/k_0)^T,\qquad a/T\le 2/k_0.
-\]
-Choose a uniform round. All weights have polynomial bit length.
-
-\head{Implementation details}
-The live bijections come from bipartite matchings using rank tests. The matrix in Section~3 is obtained by solving a rational linear system. Parameters defined using real numbers may use rational approximations of inverse-polynomial error, with the large constant margins retained. Conditions used only to analyze a first failure need not be enumerated. Use the algorithm while its choices are defined, aborting a run if a required matching, feasible distribution or nonnegative weight matrix fails to exist. Verify the final output by counting occurrences and querying ranks. The proof gives success probability $1-o(1)$ for large $n$.
-
-
-
-\section{What happens at one defect?}
-The exact conjecture requires extra structure. In rank two, let each row have tokens labelled $0,1$. Require different labels in one column and equal labels in the other. These are partition matroids, with the second row's labels reversed in the second matroid. Both accept the original rows. No ordering of both rows satisfies both column tests. From here on, use a \emph{single} matroid.
-
-\head{Why a repair theorem would suffice}
-If an unsolvable list of bases exists, restrict to a finite ground set and fix a reference basis $D$. Among all unsolvable lists of $n$ bases on this set minimize the number of entries outside $D$. Repeated copies of the same element are allowed. Equal rows $D$ have a cyclic solution. Thus some token $x$ lies outside $D$. Replace it with an element of $D$ outside the span of its row minus $x$. The new input has a solution. Restoring $x$ in its position gives an array with exactly one bad column of rank $n-1$. A theorem repairing every such array would therefore prove Rota's basis conjecture.
-
-The unique circuit of this column identifies the entries one can delete without losing rank. A \emph{move} swaps such an entry with a token in the same row outside the deficient span. It repairs the source and leaves either a solution or a single column of rank $n-1$.
-
-\begin{theorem}\label{th:full}
-If the initial circuit has size $n$, at most three moves using at most three columns give a solution or a defect with a smaller circuit. In binary matroids two moves suffice.
-\end{theorem}
-
-\begin{proof}
-Call either outcome a success. Write $X=(x_i)$ for the deficient column, $H$ for its span, $Y=(y_i)$ for a good column. Write $F_i(u,Y)$ if $Y-y_i+u$ is a circuit of size $n$, equivalently, the fundamental support of $u$ on $Y$ consists of all positions except $i$.
-
-When the circuit in $X$ is full and no success is possible in two moves between these columns, we have
-\begin{equation}\label{eq:fcriterion}
- F_j(x_j,Y)\quad\Longleftrightarrow\quad y_j\notin H.
-\end{equation}
-The reverse implication follows by swapping at $j$. For the forward one suppose $y_j\in H$. Take $i$ with $y_i\notin H$, possible since $Y$ is a basis. Move to $Y$ in row $i$. The new deficient span is $H_i=\cl(Y-y_i)$. The hypothesis $F_j(x_j,Y)$ gives $x_j\notin H_i$. Swap back in row $j$, possible since the defect is a full circuit. The target now contains $y_i,y_j$ and the original $x_k$ for $k\ne i,j$. Only $y_i$ is outside $H$. This cannot be a full circuit, proving \eqref{eq:fcriterion}.
-
-
-
-Suppose the theorem fails. Choose $Y$ with $S=\{i:y_i\notin H\}$ of size at least two. There must be such a column since every row has a token outside $H$ and there are only $n-1$ good columns. Fix $j\in S$. The hyperplanes $H_j$ and $H$ are distinct since $H_j$ contains $y_i$ for $i\in S-\{j\}$. Also $x_j\in H\cap H_j$ by \eqref{eq:fcriterion}.
-
-We show that every token of row $j$ belongs to $\cl((H\cap H_j)+y_j)$, of rank at most $n-1$. It remains to check the token $z_j$ in any third column $Z$.
-
-If $z_j\in H$, it must lie in $H_j$ as well. Otherwise move to $Y$ at $j$ and then to $Z$ in that same row. The result implies $F_j(x_j,Z)$, contradicting \eqref{eq:fcriterion} in the original state.
-
-If $z_j\notin H$, then $F_j(x_j,Z)$ holds. We claim that $F_j(y_j,Z)$ fails. Otherwise move to $Z$ at $j$. Its new deficient span $\cl(Z-z_j)$ would contain $y_j$. But its new circuit contains $x_j$ at $j$, and $F_j(x_j,Y)$ holds. Applying \eqref{eq:fcriterion} at this new state with target $Y$ yields a contradiction within two more moves. In a binary matroid the claim already follows since the two predicates would require $x_j,y_j$ both to equal the binary sum of $Z-z_j$, impossible in a basis row.
-
-For this external $z_j$ take any $i\in S-\{j\}$. Move from $X$ to $Y$ at $i$. If $z_j\notin H_i$, moving on to $Z$ in row $j$ would imply $F_j(y_j,Z)$, just excluded. Hence the support of $z_j$ on $Y$ avoids every index of $S-\{j\}$. Every $y_k$ for $k\notin S$ belongs to $H\cap H_j$. This proves the claimed containment and contradicts row independence.
-\end{proof}
-
-\subsection{Sharpness of three moves}
-For $n\ge5$ start with $n^2$ distinct tokens. Use the following blocks, with $Y$ ranging over the columns other than $X$.
-\begin{enumerate}
-\item The whole column $X$.
-\item For each $Y,i$ the union of $Y$ and row $i$ with their intersection token $y_i$ removed.
-\item For each $Y$ and each pair of indices $i\ne j$ the set $X-x_i-x_j+y_i+y_j$.
-\end{enumerate}
-Different blocks intersect in at most $n-2$ tokens. Two of the second type meet in $n-2$ or two. The second and third types meet in at most three. For two of the third type count the changed positions and whether the source columns agree. The intersections with $X$ satisfy the same bound.
-
-
-
-Declare all sets of size at most $n-1$ independent and take as bases exactly the $n$-sets contained in no block. This defines a rank-$n$ matroid. For the only nontrivial augmentation test, an $(n-1)$-set lies in at most one block and a basis has an element outside that block. The rows and columns other than $X$ are bases by inspection.
-
-A first move from $X$ to $Y$ in row $i$ makes a circuit in the second type of block at $(i,Y)$. Returning to the first column gives either $X$ or a block of the third type. A move onward to a fresh $Z$ cannot use row $i$ since $z_i$ is in the second block at $(i,Y)$. In any other row $k$ the token $y_k$ makes a new defect in the second block at $(k,Z)$. No smaller circuit is possible in this matroid. Three moves are necessary.
-
-\head{Two moves in a binary example}
-Interpret nonzero integers as vectors of five bits. For the rows in the following display, all 18 possible first moves lead to another circuit of size five.
-\[
- \begin{array}{rrrrr}
- 1&30&24&19&15\\
- 2&29&27&16&23\\
- 4&27&29&22&17\\
- 8&23&17&26&29\\
- 15&16&22&29&1
- \end{array}
-\]
-With indices starting at zero, swap columns $0,4$ in row $3$, then columns $4,3$ in row $4$. The five resulting columns have rank five.
-
-\head{Remaining gap}
-Theorem~\ref{th:full} gives no descent through smaller circuits. A return move in the argument for \eqref{eq:fcriterion} can be unavailable when the required entry is outside the new circuit. Overcoming this obstacle or finding a different completion argument is necessary for an exact result.
-
-\subsection{Scope of the checks}
-The finite tests accompanying this draft check mechanisms, including 145,728 weighted switches, 15,379 history likelihood identities, and exact primal and dual solutions on 349 small distribution problems with 5,451 independent transversals. The repair tests include the binary example and the three-move examples at ranks five through eight. These tests do not certify the asymptotic bounds. All the proofs in this draft await independent review.
-
-
-
-\section*{Reading guide}
-\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl@{}}
-\toprule
-\textbf{Question} & \textbf{Where} & \textbf{Main ingredient}\\
-\midrule
-How are bases updated? & Section 1 & Fundamental supports\\
-How accurate is a random matching? & Section 2 & Weighted cycle switches\\
-Can prescribed rows be used up? & Sections 3, 4 & Balancing and error propagation\\
-How does covering follow? & Section 4 & Padding and extension\\
-How is packing initialized? & Sections 5, 6 & Holes and matrix concentration\\
-Can we expose a few columns first? & Section 7 & Likelihood comparison\\
-Can the late rows be completed? & Sections 8, 9 & Temporary contractions\\
-Will the early rows run out of tokens? & Section 10 & Distributions on representatives\\
-Can the choices be implemented? & Section 11 & Approximate sampling\\
-What is missing at the square? & Section 12 & The one-defect reduction\\
-\bottomrule
-\end{tabular*}
-
-\vspace{12pt}
-
-\subsection*{A verified range for prescribed rows}
-For positive width $m$ and $456k\le m$, there is a deterministic proof. Give each of the $k$ rows $m$ tokens. Truncate each column rank at $m$. Keep a live basis in every row of every column, using the exchange bijections of Section~\ref{sec:live}. For each token let $w=2^b$, where $b$ counts the columns in which the token has been deleted. The potential is the sum of these weights.
-
-Suppose both sides of the current matching graph have minimum degree at least $3m/4$. Among its perfect matchings take one minimizing the next potential. For a token write $q(a,y)=1$ if playing $y$ at column $a$ deletes this token there, and zero otherwise. For each $a$ at most one $y$ scores. Write $f$ for the matching, $h=\sum_a q(a,f(a))$ and $W=w2^h$. At least $m/2$ partners $b$ permit interchanging the choices at $a,b$, including the identity exchange. With primes denoting the result, we have
-\[
-  2W'+Wq(a,f(a))\le 2W+7W(q(a,f(b))+q(b,f(a))).
-\]
-Indeed, with neither new hit the old hit at $a$ is removed if present. Otherwise $W'\le4W$. Sum over tokens and use minimality, then sum over legal ordered pairs. Each of the two crossed terms has sum at most $m$ per token before multiplication by $W$. Hence $\sum Wh\le28\sum W$. Splitting at $h=56$ gives $\sum W\le 2^{57}\sum w$.
-
-For $k>0$, $km\le 2^{2\lfloor m/16\rfloor}$ and $4(2\lfloor m/16\rfloor+57k)\le m$. Thus no token loses more than $m/4$ columns, while each column loses at most $k$ tokens in any row. This proves the degree hypothesis inductively. Padding now gives a covering with $456n$ columns.
-
-\section*{Verification and scope}
-Lean verifies the disjoint packing bound with prescribed column matroids, the finite padding reduction, placement of $k$ rows at width $m\ge456k$ for $m>0$, and the resulting $456n$ covering bound. It also verifies the general three-move repair theorem. The sharper prescribed-row and covering bounds, the binary two-move refinement and the running-time claims remain unverified. \href{https://github.com/cosecantai/rota-packing/tree/paper-review}{Private review materials} include the sources and reproduction instructions. Independent review of this draft is pending.
 \subsection*{Use of AI tools}
-The present work follows a study of Rota's conjecture by the research agent cosecant.ai. OpenAI Codex developed the follow-up arguments and assisted with mathematical checks, Lean formalization, literature comparisons and manuscript preparation. Coresource AI, Inc., with which the authors are affiliated, develops cosecant.ai.
-\clearpage
+This work grew out of a study of Rota's basis conjecture by cosecant.ai, an AI research agent. OpenAI Codex developed the follow-up arguments and assisted with mathematical checks, Lean formalization, literature comparisons and manuscript preparation. The authors are affiliated with Coresource AI, Inc., which develops cosecant.ai.
+
 \begin{thebibliography}{9}
 \setlength{\itemsep}{5pt}
-\bibitem{ampsz} S. Arndt, B. Moseley, K. Pruhs, C. Swamy and M. Zlatin.
-\href{https://arxiv.org/abs/2604.03735}{Approximation algorithms for matroid-intersection coloring with applications to Rota's basis conjecture}. arXiv:2604.03735, 2026.
-\bibitem{gw} J. Geelen and K. Webb.
-\href{https://doi.org/10.1137/060666494}{On Rota's basis conjecture}. SIAM Journal on Discrete Mathematics, 2007.
-\bibitem{jsv} M. Jerrum, A. Sinclair and E. Vigoda.
-\href{https://www.inf.ed.ac.uk/publications/report/0460.html}{A polynomial-time approximation algorithm for the permanent of a matrix with nonnegative entries}. Journal of the ACM, 2004.
 \bibitem{ms} R. Montgomery and L. Sauermann.
 \href{https://arxiv.org/abs/2508.05601}{Asymptotically-tight packing and covering with transversal bases in Rota's basis conjecture}. arXiv:2508.05601, 2025.
 \bibitem{schrijver} A. Schrijver. \emph{Combinatorial Optimization. Polyhedra and Efficiency}. Springer, 2003. See \href{https://page.math.tu-berlin.de/~felsner/Lehre/SemMatS/Literatur/Schrijver-41\%3AMatIntersection.pdf}{Chapter 41} on matroid intersection, and Chapter 42 on matroid union.

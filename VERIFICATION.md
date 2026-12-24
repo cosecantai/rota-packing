@@ -1,20 +1,30 @@
 # Verification record
 
-24 December 2026 · Private review copy
+## Scope
 
-Lean verifies the disjoint packing bound with prescribed column matroids, the finite padding reduction, placement of $k$ rows at width $m\ge456k$ for $m>0$, and the resulting $456n$ covering bound. It also verifies the general three-move repair theorem. The sharper prescribed-row and covering bounds, the binary two-move refinement and the running-time claims remain unverified.
+Lean verifies at least $n-C\sqrt{n\log n}$ disjoint transversal bases for sufficiently large $n$, including the version with prescribed column matroids.
 
-**1634 axiom reports and 233 modules replayed.** The build reused cached dependencies and unchanged project modules. The build, axiom allowlist and kernel replay passed using `leanprover/lean4:v4.36.0`.
+| Paper | Lean declaration |
+|---|---|
+| Theorem 1.1 | [`RotaPacking.uniform_basis_packing`](RotaRectangular/Packing/PrescribedPacking.lean) |
+| Prescribed column count | [`RotaPacking.prescribed_basis_packing`](RotaRectangular/Packing/PrescribedPacking.lean) |
+| Corollary 1.2 | [`RotaPacking.rainbow_basis_packing`](RotaRectangular/Packing/SquareRoot.lean) |
+| Lemma 2.1, finite rank formulation | [`RotaPacking.exchange`](RotaRectangular/Packing/Live.lean) |
 
-At width $m\ge n>0$, assume the prescribed-row conclusion for $n$ independent rows of size $m$. Add $m-n$ free directions, apply that conclusion, discard the added entries and extend every partial transversal to a basis. This preserves every original occurrence in at least one output column.
+The integer m is chosen before the matroids. Every k up to m is allowed. Row injectivity prevents token reuse. Column injectivity and the basis predicate certify full transversal bases. The bounds are asymptotic. The formal proof fixes parameters and uses finite estimates, so the individual displays in the exposition need not have identical constants in Lean.
 
-## Finite checks
+The earlier draft's sharp covering and prescribed-row estimates remain outside the verified results. Ancillary Lean files on weaker covering bounds and repairs remain available for reuse.
 
-All 4 Python diagnostics completed. 145,728 weighted switches and 15,379 likelihood identities. The linear-program tests include 349 instances and 5,451 transversals. The checks test particular estimates or examples. They do not establish the general theorem.
-The original-walk script includes examples of failed local strategies. These are expected outputs.
+## Reproduction
 
-## Typesetting
+Run from the repository root with Git, elan and Python 3 installed.
 
-The standalone source passed three pdfLaTeX passes. PDF metadata, text extraction and page renders were checked. The checksums apply to the supplied files. PDF timestamps can change on rebuilding.
+~~~sh
+shasum -a 256 -c SHA256SUMS
+lake exe cache get
+python3 scripts/verify.py
+~~~
 
-[Reproduction instructions](README.md#building)
+The Lean 4.36.0 run checked axiom reports for 1,634 declarations and replayed 233 modules. [The verifier](scripts/verify.py) builds the library, runs [Audit.lean](Audit.lean), checks the required declarations and invokes [kernel replay](scripts/Replay.lean) in dependency order. The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. Dependencies are pinned in [lake-manifest.json](lake-manifest.json).
+
+All 4 finite-check scripts passed separately. The PDF compiled in three pdfLaTeX passes. Lean certifies the formal statements. Reviewers should compare the exposition and citations separately.

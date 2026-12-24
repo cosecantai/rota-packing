@@ -1,12 +1,9 @@
-# Independent review
+# Review checklist
 
-Check that the late matching and the early assignment are simultaneously valid, then reconstruct the padding step in the covering proof.
-
-Lean verifies the disjoint packing bound with prescribed column matroids, the finite padding reduction, placement of $k$ rows at width $m\ge456k$ for $m>0$, and the resulting $456n$ covering bound. It also verifies the general three-move repair theorem. The sharper prescribed-row and covering bounds, the binary two-move refinement and the running-time claims remain unverified.
-
-- [ ] Reconstruct the main estimate and check all quantifiers and boundary cases.
-- [ ] Compare the proof with the cited sources and confirm the stated scope of the diagnostics.
-- [ ] Confirm the author list, contributions, AI disclosure and rights with both authors.
-- [ ] Recheck the paper against the approved commit before release or submission.
-
-No external review or submission is recorded by this package.
+- [x] Match each numbered result to its [formal statement](VERIFICATION.md).
+- [x] Build the library, check axiom reports and replay all project modules.
+- [x] Run the finite experiments and rebuild the standalone PDF.
+- [ ] Check the change of measure for a few columns and how the late matching and early assignment coexist. Compare the uniform choice of m and the order of quantifiers with the statement in Lean.
+- [ ] Recheck the literature comparison and references before submission.
+- [ ] Obtain both authors’ approval of the text, attribution and AI disclosure.
+- [ ] Confirm readers can access the linked Lean source at release.
